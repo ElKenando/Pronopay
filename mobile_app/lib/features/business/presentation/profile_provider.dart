@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/language_provider.dart';
@@ -48,11 +49,14 @@ class ProfileController extends Notifier<ProfileState> {
   static const _kGodchildren = 'profile_godchildren';
   static const _kPoints = 'profile_points';
 
-  // --- IDs de test (à remplacer par vérification backend plus tard) ---
-  static const List<String> _testIds = ['lessouries2', 'test12345', 'agent67890'];
-
   // Code de vérification WhatsApp simulé (1234)
-  static const String _simCode = '1234';
+  static const String simCode = '1234';
+
+  // Code généré aléatoirement lors du login (pour vérification réelle via WhatsApp)
+  String? _generatedCode;
+
+  /// Code à afficher à l'écran de vérification (réel si envoyé, sinon simulé)
+  String? get demoCode => _generatedCode ?? simCode;
 
   @override
   ProfileState build() {
@@ -72,12 +76,26 @@ class ProfileController extends Notifier<ProfileState> {
   }
 
   Future<bool> login(String playerId, String whatsappNumber) async {
-    // 1. Vérifier que l'ID existe dans la liste de test
-    if (!_testIds.contains(playerId.toLowerCase())) {
+    // 1. Vérifier que l'ID est non vide
+    if (playerId.trim().isEmpty) {
       state = const ProfileState(error: 'invalid_player_id');
       return false;
     }
-    // 2. ID valide -> demander le code WhatsApp
+    // 2. Générer un code 4 chiffres aléatoire
+    final code = Random().nextInt(10000).toString();
+    _generatedCode = code;
+    // 3. Envoyer le code WhatsApp via API Twilio
+    final sent = await ProfileService(Dio()).sendWhatsAppCode(whatsappNumber, code);
+    if (!sent) {
+      state = ProfileState(
+        error: 'whatsapp_failed',
+        loading: false,
+        awaitingWhatsAppCode: true,
+        pendingPlayerId: playerId,
+        pendingWhatsapp: whatsappNumber,
+      );
+      return false;
+    }
     state = ProfileState(
       loading: false,
       awaitingWhatsAppCode: true,
@@ -93,14 +111,15 @@ class ProfileController extends Notifier<ProfileState> {
       state = current.copyWith(error: 'no_pending_verification');
       return false;
     }
-    if (code != _simCode) {
+    final expectedCode = _generatedCode ?? simCode;
+    if (code != expectedCode) {
       state = current.copyWith(error: 'invalid_code');
       return false;
     }
     // Code correct -> connecter l'utilisateur
     state = ProfileState(loading: true);
     try {
-      final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example', connectTimeout: const Duration(seconds: 5)));
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example', connectTimeout: const Duration(seconds: 5)));
       final profile = await ProfileService(dio).login(
         playerId: current.pendingPlayerId!,
         whatsappNumber: current.pendingWhatsapp!,

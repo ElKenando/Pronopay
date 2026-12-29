@@ -7,7 +7,7 @@ const _navy = Color(0xFF0E2A3F);
 const _green = Color(0xFF0ABF7C);
 const _gold = Color(0xFFE8B93C);
 const _code = 'LESSOURIES2';
-const _link = 'https://mobcash.app/r/LESSOURIES2';
+const _link = 'https://pronopay.app/r/LESSOURIES2';
 const _pointsAvailable = 2500;
 const _pointsTotal = 7600;
 const _godchildren = 12;
@@ -75,7 +75,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
   }
 
   void _shareLink() {
-    Share.share('Rejoins-moi sur Mobcash avec mon code de parrainage $_code : $_link - gagne jusqu\'à 300% de bonus à l\'inscription !');
+    Share.share('Rejoins-moi sur Pronopay avec mon code de parrainage $_code : $_link - gagne jusqu\'à 300% de bonus à l\'inscription !');
   }
 
   int get _currentTier {

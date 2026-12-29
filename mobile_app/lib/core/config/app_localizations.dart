@@ -30,7 +30,7 @@ class AppLocalizations {
   String get whatsappRequired => t('whatsappRequired', 'Entre ton numéro WhatsApp', 'Enter your WhatsApp number');
   String get whatsappInvalid => t('whatsappInvalid', 'Numéro WhatsApp invalide', 'Invalid WhatsApp number');
   String get login => t('login', 'Se connecter', 'Sign in');
-  String get loginPrivacy => t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Mobcash.', 'These two details are only used to identify your Mobcash account.');
+  String get loginPrivacy => t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Pronopay.', 'These two details are only used to identify your Pronopay account.');
   String get loginFailed => t('loginFailed', 'Connexion impossible. Vérifie ton ID 1xBet et ton WhatsApp, puis réessaie.', 'Could not sign in. Check your 1xBet ID and WhatsApp, then try again.');
   String get invalidPlayerId => t('invalidPlayerId', 'Cet ID 1xBet n\'existe pas.', 'This 1xBet ID does not exist.');
   String get logout => t('logout', 'Se déconnecter', 'Log out');
@@ -69,13 +69,13 @@ class AppLocalizations {
   String get helpSupportSub => t('helpSupportSub', 'WhatsApp 7j/7 — dépôt, retrait, paris', 'WhatsApp 7 days a week — deposits, withdrawals, bets');
   String get shareApp => t('shareApp', 'Partager l\'application', 'Share the app');
   String get shareAppSub => t('shareAppSub', 'Téléchargement 1xBet, parrainage et code promo', '1xBet download, referral and promo code');
-  String get shareAppText => t('shareAppText', 'Découvre Mobcash, l\'application de guichet numérique 1xBet !', 'Discover Mobcash, the 1xBet digital kiosk app!');
+  String get shareAppText => t('shareAppText', 'Découvre Pronopay, l\'application de guichet numérique 1xBet !', 'Discover Pronopay, the 1xBet digital kiosk app!');
   String get shareDownload => t('shareDownload', 'Télécharge l\'appli 1xBet', 'Download the 1xBet app');
   String get shareReferral => t('shareReferral', 'Rejoins-moi avec mon lien de parrainage', 'Join me with my referral link');
   String get sharePromo => t('sharePromo', 'Code promo à l\'inscription', 'Promo code at sign-up');
   String get shareDownloadTitle => t('shareDownloadTitle', 'Lien de téléchargement 1xBet', '1xBet download link');
   String get shareReferralTitle => t('shareReferralTitle', 'Mon lien de parrainage', 'My referral link');
-  String get shareReferralText => t('shareReferralText', 'Rejoins-moi sur Mobcash avec mon code de parrainage', 'Join me on Mobcash with my referral code');
+  String get shareReferralText => t('shareReferralText', 'Rejoins-moi sur Pronopay avec mon code de parrainage', 'Join me on Pronopay with my referral code');
   String get shareReferralBonus => t('shareReferralBonus', 'gagne jusqu\'à 300% de bonus à l\'inscription !', 'get up to 300% bonus when signing up!');
   String get sharePromoTitle => t('sharePromoTitle', 'Code promo 1xBet', '1xBet promo code');
   String get sharePromoText => t('sharePromoText', 'Inscris-toi sur 1xBet avec le code promo', 'Sign up on 1xBet with the promo code');

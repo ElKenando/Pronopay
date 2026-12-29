@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/config/app_localizations.dart';
 
-const _whatsappAdUrl = 'https://wa.me/22899787845?text=Bonjour%2C%20je%20veux%20diffuser%20ma%20publicit%C3%A9%20sur%20Mobcash.';
+const _whatsappAdUrl = 'https://wa.me/22899787845?text=Bonjour%2C%20je%20veux%20diffuser%20ma%20publicit%C3%A9%20sur%20Pronopay.';
 const _downloadUrl = 'https://reffpa.com/L?tag=d_1712345m_4129c_&site=1712345&ad=4129';
 const _promoCode = 'gagne228';
 

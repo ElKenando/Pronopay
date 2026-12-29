@@ -544,7 +544,7 @@ class _GamesScreenState extends State<GamesScreen> {
       return;
     }
     setState(() => _validating = true);
-    final verdict = await ComboVerificationService(Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'))).verify(playerId: _enteredId, code: code, declaredMatches: matches, declaredOdds: odds);
+    final verdict = await ComboVerificationService(Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'))).verify(playerId: _enteredId, code: code, declaredMatches: matches, declaredOdds: odds);
     if (!mounted) return;
     setState(() => _validating = false);
     if (!verdict.eligible) {

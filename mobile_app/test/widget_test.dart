@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobcash_agent/core/config/app_localizations.dart';
+import 'package:pronopay_agent/core/config/app_localizations.dart';
 
 void main() {
   test('AppLocalizations FR/EN', () {

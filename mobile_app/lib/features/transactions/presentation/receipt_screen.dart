@@ -44,7 +44,7 @@ class ReceiptScreen extends ConsumerWidget {
                     icon: const Icon(Icons.share),
                     label: const Text('Partager'),
                     onPressed: () async {
-                      await Share.share('Reçu Mobcash : ${res.reference}');
+                      await Share.share('Reçu Pronopay : ${res.reference}');
                     },
                   ),
                 ]),
@@ -68,7 +68,7 @@ class ReceiptScreen extends ConsumerWidget {
       case TransactionStatus.manualReview: return 'Révision manuelle';
       case TransactionStatus.pendingPayment: return 'En attente paiement';
       case TransactionStatus.paymentConfirmed: return 'Paiement confirmé';
-      case TransactionStatus.processingMobcash: return 'Traitement Mobcash';
+      case TransactionStatus.processingPronopay: return 'Traitement Pronopay';
       default: return 'Initialisée';
     }
   }

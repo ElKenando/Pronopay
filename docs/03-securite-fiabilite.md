@@ -1,6 +1,6 @@
 # Section 3 — Sécurité de niveau bancaire & fiabilité transactionnelle
 
-> Version 1.0 · Étape 2/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 2/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 > Flooz · Tmoney · Pispi
 
 ---
@@ -85,7 +85,7 @@ Pinning des **clés publiques** (SPKI) du certificat du BFF, **pas** du certific
 <!-- Android: res/xml/network_security_config.xml -->
 <network-security-config>
   <domain-config cleartextTrafficPermitted="false">
-    <domain includeSubdomains="false">api.mobcash.example</domain>
+    <domain includeSubdomains="false">api.pronopay.example</domain>
     <pin-set expiration="2027-01-01">
       <pin digest="SHA-256">BASE64_SHA256_SPKI_PIN_1</pin>
       <pin digest="SHA-256">BASE64_SHA256_SPKI_PIN_2</pin>  <!-- pin de secours -->
@@ -184,7 +184,7 @@ async function handlePayment(req: PaymentRequest) {
 - Le **cache idempotence** (Redis) a un TTL (24 h) ; au-delà, c'est la **contrainte d'unicité SQL** qui garantit qu'un doublon est rejeté (`UNIQUE`).
 - Un retry **réutilise la même clé** et renvoie la même réponse (statut + référence), il ne recrée **jamais** une transaction.
 - Une **nouvelle** intention (l'utilisateur refait volontairement un dépôt) = **nouvelle** clé → nouvelle transaction légitime.
-- L'idempotence couvre **chaque appel** : passerelle **et** Mobcash (clés distinctes pour la compensation partielle).
+- L'idempotence couvre **chaque appel** : passerelle **et** Pronopay (clés distinctes pour la compensation partielle).
 
 ### 3.6.2 Réconciliation des statuts
 
@@ -193,7 +193,7 @@ Le statut vu par le client doit toujours refléter la **réalité comptable**, e
 | Source | Rôle | Fraîcheur |
 |--------|------|-----------|
 | **Webhook fournisseur + `queryStatus`** | statut temps réel | secondes |
-| **Journaux/solde Mobcash** | vérité de caisse | secondes/minutes |
+| **Journaux/solde Pronopay** | vérité de caisse | secondes/minutes |
 | **Relevés fournisseurs** (journaliers) | vérité externe finale | heures/jours |
 
 ```
@@ -201,7 +201,7 @@ Le statut vu par le client doit toujours refléter la **réalité comptable**, e
  webhook ──────▶│                                             │
  queryStatus ─▶│   Moteur de rapprochement (BullMQ/cron)      │──▶ MATCHED
  journaux      │   - rapproche par clientReference            │──▶ MISMATCH
- Mobcash ─────▶│   - compare montant, statut, frais           │──▶ UNMATCHED
+ Pronopay ─────▶│   - compare montant, statut, frais           │──▶ UNMATCHED
  relevés ─────▶│   - horodate et journalise chaque écart       │──▶ DUPLICATE
                 └─────────────────────────────────────────────┘
 ```
@@ -209,7 +209,7 @@ Le statut vu par le client doit toujours refléter la **réalité comptable**, e
 - **Temps réel** : le webhook met à jour la transaction ; si aucun webhook sous `T_poll` (60 s), le BFF interroge `queryStatus`.
 - **Planifié** : jobs horaires + clôture quotidienne qui rapprochent toutes les transactions `PROCESSING`/`TIMEOUT` avec les relevés.
 - **États de rapprochement** : `MATCHED` (confirmé), `MISMATCH` (montant/statut divergent → alerte + file manuelle), `UNMATCHED` (orpheline), `DUPLICATE` (compensation).
-- **Compensation** : si un crédit Mobcash a été fait sans encaissement réel (ou l'inverse), l'orchestrateur déclenche `reverse(...)` de façon **idempotente**.
+- **Compensation** : si un crédit Pronopay a été fait sans encaissement réel (ou l'inverse), l'orchestrateur déclenche `reverse(...)` de façon **idempotente**.
 - Toute divergence ouvre un ticket dans la **file de résolution** avec le `raw` webhook et l'historique complet.
 
 ### 3.6.3 Gestion d'erreurs (taxonomie & reprise)
@@ -234,7 +234,7 @@ Le statut vu par le client doit toujours refléter la **réalité comptable**, e
 
 - **Append-only** : chaque événement est inséré, jamais modifié ni supprimé.
 - **Champ par événement** : `id`, `timestamp`, `actor` (agent/appareil), `action`, `resource`, `before/after`, `ip`, `trace-id`, `device_integrity`, `idempotency_key`.
-- **Événements couverts** : connexion/déconnexion, échecs OTP/PIN, tentative d'appareil compromis, création de transaction, chaque appel passerelle (avec `raw`), chaque appel Mobcash, compensation, accès aux reçus.
+- **Événements couverts** : connexion/déconnexion, échecs OTP/PIN, tentative d'appareil compromis, création de transaction, chaque appel passerelle (avec `raw`), chaque appel Pronopay, compensation, accès aux reçus.
 - **Hachage en chaîne** (hash du log précédent inclus) ou écriture en *append-only storage* pour détecter toute altération.
 - **Rétention** : conforme à la réglementation locale (ex. 5–10 ans), exportable pour la conformité.
 - L'accès aux logs est lui-même **audité** et restreint (RBAC).
@@ -246,7 +246,7 @@ Le statut vu par le client doit toujours refléter la **réalité comptable**, e
 | Mécanisme | Détail |
 |-----------|--------|
 | **Rate limiting** | par agent, par IP, par appareil : `N req/s` sur les endpoints sensibles (auth, transactions) |
-| **Plafonds métier** | min/max dépôt/retrait par agent et par client, remontés par Mobcash, validés **côté BFF** |
+| **Plafonds métier** | min/max dépôt/retrait par agent et par client, remontés par Pronopay, validés **côté BFF** |
 | **Limites de vélocité** | nombre/montant cumulé par fenêtre glissante (1 h, 24 h, 7 j) par agent, client, appareil |
 | **Détection d'anomalies** | écart par rapport à l'historique (montants atypiques, rafale de transactions, heures inhabituelles) |
 | **Scoring de risque** | score agrégé (intégrité appareil + vélocité + géolocalisation + réputation) → exige OTP/biométrie ou bloque |

@@ -390,7 +390,7 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  tr.t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Mobcash.', 'These two details are only used to identify your Mobcash account.'),
+                  tr.t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Pronopay.', 'These two details are only used to identify your Pronopay account.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.3),
                 ),
@@ -429,6 +429,8 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
           Text(tr.t('codeTitle', 'Vérification WhatsApp', 'WhatsApp verification'), textAlign: TextAlign.center, style: const TextStyle(color: _navy, fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text('$playerId · $whatsapp', textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          Text('Code de vérification : ${ref.read(profileProvider.notifier).demoCode}', textAlign: TextAlign.center, style: const TextStyle(color: _gold, fontWeight: FontWeight.w600)),
           const SizedBox(height: 24),
           TextFormField(controller: _codeCtrl, maxLength: 4, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr.t('verificationCode', 'Code à 4 chiffres', '4-digit code')), onFieldSubmitted: (_) => _verifyCode(tr)),
           FilledButton(onPressed: loading ? null : () => _verifyCode(tr), child: Text(tr.t('verify', 'Vérifier', 'Verify'))),
@@ -574,7 +576,7 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
 
   Widget _moreCard(UserProfile profile, AppLocalizations tr) {
     final referralCode = profile.playerId.toUpperCase();
-    final referralLink = 'https://mobcash.app/r/$referralCode';
+    final referralLink = 'https://pronopay.app/r/$referralCode';
     final downloadLabel = tr.t('shareDownload', 'Télécharge l’appli 1xBet', 'Download the 1xBet app');
     final referralLabel = tr.t('shareReferral', 'Rejoins-moi avec mon lien de parrainage', 'Join me with my referral link');
     final promoLabel = tr.t('sharePromo', 'Code promo à l’inscription', 'Promo code at sign-up');
@@ -598,7 +600,7 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
           tr.t('shareApp', 'Partager l’application', 'Share the app'),
           tr.t('shareAppSub', 'Téléchargement 1xBet, parrainage et code promo', '1xBet download, referral and promo code'),
           () => Share.share(
-            '${tr.t('shareAppText', 'Découvre Mobcash, l’application de guichet numérique 1xBet !', 'Discover Mobcash, the 1xBet digital kiosk app!')}\n'
+            '${tr.t('shareAppText', 'Découvre Pronopay, l’application de guichet numérique 1xBet !', 'Discover Pronopay, the 1xBet digital kiosk app!')}\n'
             '• $downloadLabel : $_download1xBetUrl\n'
             '• $referralLabel : $referralLink\n'
             '• $promoLabel : $_promoCode',
@@ -621,7 +623,7 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
           tr.t('shareReferralTitle', 'Mon lien de parrainage', 'My referral link'),
           referralLink,
           () => Share.share(
-            '${tr.t('shareReferralText', 'Rejoins-moi sur Mobcash avec mon code de parrainage', 'Join me on Mobcash with my referral code')} $referralCode : $referralLink — ${tr.t('shareReferralBonus', 'gagne jusqu’à 300% de bonus à l’inscription !', 'get up to 300% bonus when signing up!')}',
+            '${tr.t('shareReferralText', 'Rejoins-moi sur Pronopay avec mon code de parrainage', 'Join me on Pronopay with my referral code')} $referralCode : $referralLink — ${tr.t('shareReferralBonus', 'gagne jusqu’à 300% de bonus à l’inscription !', 'get up to 300% bonus when signing up!')}',
           ),
         ),
         Divider(height: 1, indent: 68, color: Colors.grey.shade200),

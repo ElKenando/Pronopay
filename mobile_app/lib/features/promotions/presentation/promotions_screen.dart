@@ -66,6 +66,6 @@ class PromotionsScreen extends ConsumerWidget {
 }
 
 final promotionsProvider = FutureProvider<List<Promotion>>((ref) async {
-  final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'));
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'));
   return PromotionService(dio).list();
 });

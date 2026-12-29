@@ -1,6 +1,6 @@
 # Section 5 — Exemples de code clés (propres, modulaires, commentés)
 
-> Version 1.0 · Étape 3/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 3/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 > Flutter (frontend) + NestJS (BFF)
 
 ---
@@ -111,7 +111,7 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(languageProvider);   // ← bascule ici = rebuild global
     return MaterialApp.router(
-      title: 'Mobcash Agent',
+      title: 'PronoPay Agent',
       locale: locale,
       supportedLocales: supportedAppLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -519,7 +519,7 @@ export class PaymentOrchestrator {
   constructor(
     private readonly registry: GatewayRegistry,
     private readonly idempotency: IdempotencyService,
-    private readonly mobcash: MobcashConnector,
+    private readonly pronopay: PronopayConnector,
     private readonly tx: TransactionService,
     private readonly audit: AuditService,
   ) {}
@@ -529,9 +529,9 @@ export class PaymentOrchestrator {
 
     // Tout le workflow est exécuté UNE seule fois, sous la clé d'idempotence.
     return this.idempotency.withIdempotency(dto.idempotencyKey, async () => {
-      // 1. Vérifier joueur + limites via Mobcash.
-      await this.mobcash.verifyPlayer(dto.playerId);
-      const limits = await this.mobcash.getLimits(agentId);
+      // 1. Vérifier joueur + limites via Pronopay.
+      await this.pronopay.verifyPlayer(dto.playerId);
+      const limits = await this.pronopay.getLimits(agentId);
       if (dto.amount < limits.min || dto.amount > limits.max) {
         throw new BadRequestException('Montant hors limites');
       }
@@ -545,9 +545,9 @@ export class PaymentOrchestrator {
         idempotencyKey: dto.idempotencyKey,
       });
 
-      // 3. Créditer le compte joueur (Mobcash) uniquement si succès.
+      // 3. Créditer le compte joueur (Pronopay) uniquement si succès.
       if (result.status === 'SUCCEEDED') {
-        await this.mobcash.creditPlayer(dto.playerId, dto.amount, dto.idempotencyKey);
+        await this.pronopay.creditPlayer(dto.playerId, dto.amount, dto.idempotencyKey);
       }
 
       // 4. Persister + audit.

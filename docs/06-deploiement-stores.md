@@ -1,6 +1,6 @@
 # Section 6 — Mise en production & publication Play Store / App Store
 
-> Version 1.0 · Étape 3/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 3/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 
 ---
 
@@ -10,7 +10,7 @@
 dev → staging (sandbox) → recette/QA → production (builds signés) → revue store → rollout progressif
 ```
 
-| Environnement | Objectif | Backend | Passerelles / Mobcash |
+| Environnement | Objectif | Backend | Passerelles / Pronopay |
 |---------------|----------|---------|------------------------|
 | **dev** | développement local | local / docker-compose | sandbox |
 | **staging** | tests de bout en bout | préprod | sandbox (ou prod lecture seule) |
@@ -46,7 +46,7 @@ dev → staging (sandbox) → recette/QA → production (builds signés) → rev
 - **Build flavors Flutter** : `flutter build apk --flavor prod` / `--flavor staging` + `--dart-define=API_BASE_URL=...` et `--dart-define=ENV=...`.
 - L'app ne reçoit **que** l'URL du BFF et le nom d'environnement ; **aucune clé** (principe P1).
 - **Backend** : variables d'env (`DATABASE_URL`, `REDIS_URL`, `VAULT_ADDR`, `*_BASE_URL`) injectées par la CI/orchestrateur, secrets en **Vault/KMS**.
-- **Séparation stricte** : bases, coffres, clés passerelles et comptes Mobcash distincts entre staging et prod.
+- **Séparation stricte** : bases, coffres, clés passerelles et comptes Pronopay distincts entre staging et prod.
 - **Migrations** : `prisma migrate deploy` automatisé, avec rollback testé en staging d'abord.
 
 ---
@@ -89,7 +89,7 @@ dev → staging (sandbox) → recette/QA → production (builds signés) → rev
 | **Services de paiement / monnaie électronique** | Flooz, Tmoney, Pispi sont des services réglementés ; respecter leurs conditions marchand, plafonds et obligations KYC. |
 | **LBC/FT (lutte anti-blanchiment)** | KYC agent + clients, seuils de déclaration, conservation des preuves de transaction (les journaux d'audit §3.7 y contribuent). |
 | **Données personnelles** | Conformité loi togolaise + principes UEMOA. |
-| **Plafonds BCEAO** | Respecter les plafonds de transaction imposés par la BCEAO/opérateurs, reflétés dans `getLimits()` Mobcash. |
+| **Plafonds BCEAO** | Respecter les plafonds de transaction imposés par la BCEAO/opérateurs, reflétés dans `getLimits()` Pronopay. |
 | **Géo-restriction** | Restreindre la disponibilité aux territoires autorisés (cf. §6.7). |
 
 > ⚠️ Consulter un juriste local + l'équipe conformité 1xBet avant la publication : la catégorie « paris » est très encadrée.

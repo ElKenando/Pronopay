@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'router.dart';
 import '../core/config/language_provider.dart';
 
-class MobcashApp extends ConsumerWidget {
-  const MobcashApp({super.key});
+class PronopayApp extends ConsumerWidget {
+  const PronopayApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Mobcash Agent',
+      title: 'PronoPay',
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(languageProvider),
       supportedLocales: const [Locale('fr'), Locale('en')],

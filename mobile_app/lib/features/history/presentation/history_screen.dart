@@ -19,7 +19,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   final _types = ['deposit', 'withdraw'];
   final _methods = ['flooz', 'tmoney', 'pispi'];
-  final _statuses = ['INITIATED', 'PENDING_PAYMENT', 'PROCESSING_MOBCASH', 'COMPLETED', 'FAILED', 'MANUAL_REVIEW'];
+  final _statuses = ['INITIATED', 'PENDING_PAYMENT', 'PROCESSING_PRONOPAY', 'COMPLETED', 'FAILED', 'MANUAL_REVIEW'];
 
   @override
   Widget build(BuildContext context) {
@@ -110,13 +110,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       case 'COMPLETED': return Colors.green;
       case 'FAILED': return Colors.red;
       case 'MANUAL_REVIEW': return Colors.orange;
-      case 'PENDING_PAYMENT': case 'PROCESSING_MOBCASH': return Colors.blue;
+      case 'PENDING_PAYMENT': case 'PROCESSING_PRONOPAY': return Colors.blue;
       default: return Colors.grey;
     }
   }
 }
 
 final historyProvider = FutureProvider<List<HistoryTransaction>>((ref) async {
-  final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'));
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'));
   return HistoryService(dio).list();
 });

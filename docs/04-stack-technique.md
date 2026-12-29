@@ -1,6 +1,6 @@
 # Section 4 — Stack technique recommandée & arborescence du projet
 
-> Version 1.0 · Étape 2/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 2/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 
 ---
 
@@ -20,7 +20,7 @@
 | **File d'attente** | **BullMQ** (sur Redis) | Jobs de réconciliation, retries, DLQ. |
 | **Auth** | `passport-jwt` + `otplib` (TOTP) + SMS provider | JWT + OTP |
 | **Observabilité** | OpenTelemetry + Prometheus/Grafana + Sentry | Traces distribuées, métriques, crash reporting. |
-| **Secrets** | HashiCorp **Vault** / cloud KMS | Clés passerelles & Mobcash, jamais en clair. |
+| **Secrets** | HashiCorp **Vault** / cloud KMS | Clés passerelles & Pronopay, jamais en clair. |
 | **Infra** | Docker + Kubernetes (ou PaaS) + Nginx/Ingress | Isolation des environnements, scalabilité. |
 | **CI/CD** | GitHub Actions + Fastlane | Builds signés, tests, publication stores (Section 6). |
 
@@ -29,7 +29,7 @@
 ## 4.2 Justifications clés
 
 1. **Flutter vs React Native** : un seul codebase pour iOS/Android, rendu 60/120 fps stable pour les carrousels et animations, accès natif mature au Keystore/Keychain et à la biométrie, ce qui est critique pour une app FinTech.
-2. **BFF obligatoire** (P1, Section 1) : NestJS permet d'isoler proprement chaque adaptateur passerelle et le connecteur Mobcash dans des modules, avec `guards` (auth), `interceptors` (idempotence, audit), `filters` (gestion d'erreurs).
+2. **BFF obligatoire** (P1, Section 1) : NestJS permet d'isoler proprement chaque adaptateur passerelle et le connecteur Pronopay dans des modules, avec `guards` (auth), `interceptors` (idempotence, audit), `filters` (gestion d'erreurs).
 3. **PostgreSQL + Redis** : ACID pour l'argent, unicité pour l'idempotence, Redis pour les verrous/cache haute vélocité.
 4. **BullMQ** : les jobs de réconciliation et les retries bénéficient de la persistance, du retry avec backoff et de la DLQ.
 
@@ -38,7 +38,7 @@
 ## 4.3 Arborescence complète du projet (monorepo)
 
 ```
-mobcash-app/
+pronopay-app/
 ├── apps/
 │   ├── mobile/                       # ── Frontend Flutter ──────────────────
 │   │   ├── lib/
@@ -139,9 +139,9 @@ mobcash-app/
 │       │   │   │       │   └── flooz.types.ts
 │       │   │   │       ├── tmoney/
 │       │   │   │       └── pispi/
-│       │   │   ├── mobcash/                    # connecteur workflow caisse
-│       │   │   │   ├── mobcash.connector.ts
-│       │   │   │   └── mobcash.types.ts
+│       │   │   ├── pronopay/                    # connecteur workflow caisse
+│       │   │   │   ├── pronopay.connector.ts
+│       │   │   │   └── pronopay.types.ts
 │       │   │   ├── reconciliation/
 │       │   │   │   ├── reconciliation.service.ts
 │       │   │   │   ├── reconciliation.processor.ts  # BullMQ worker
@@ -191,7 +191,7 @@ Cela isole les flux transactionnels et permet de tester chaque couche indépenda
 ### 4.4.2 Backend — modules NestJS
 - `payments/` est le point central de l'abstraction : `gateway.interface.ts` (contrat), `gateway.registry.ts` (registre), `providers/*` (adaptateurs Flooz/Tmoney/Pispi).
 - `transactions/` porte la machine à états et l'orchestration (avec `payments/orchestrator`).
-- `mobcash/` isole tout le workflow caisse ; aucun autre module ne parle directement à Mobcash.
+- `pronopay/` isole tout le workflow caisse ; aucun autre module ne parle directement à Pronopay.
 - `reconciliation/` porte les workers BullMQ et les cron.
 - `audit/` écrit les journaux append-only via un intercepteur global.
 
@@ -214,14 +214,14 @@ VAULT_ADDR=https://vault.internal
 FLOOZ_BASE_URL=https://sandbox.flooz.example
 TMOONEY_BASE_URL=https://sandbox.tmoney.example
 PISPI_BASE_URL=https://sandbox.pispi.example
-MOBCASH_BASE_URL=https://mobcash-sandbox.example
-MOBCASH_AGENT_ID=...
+PRONOPAY_BASE_URL=https://pronopay-sandbox.example
+PRONOPAY_AGENT_ID=...
 ```
 
 ```bash
 # Variables injectées au build mobile (aucune clé, seulement l'URL du BFF)
 flutter build apk --release \
-  --dart-define=API_BASE_URL=https://api.mobcash.example \
+  --dart-define=API_BASE_URL=https://api.pronopay.example \
   --dart-define=ENV=production \
   --obfuscate --split-debug-info=build/symbols
 ```

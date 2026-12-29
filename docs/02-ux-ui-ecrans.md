@@ -1,6 +1,6 @@
 # Section 2 — Parcours UX/UI & structure des écrans
 
-> Version 1.0 · Étape 1/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 1/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 
 ---
 
@@ -148,7 +148,7 @@ L'identité visuelle reprend les codes 1xBet (bleu profond, accent chaud) avec u
 
 ### 2.3.4 Comportements complémentaires
 
-- **Solde caisse** : rafraîchi via Mobcash à l'ouverture + pull-to-refresh ; masqué d'un clic (icône œil) pour la discrétion.
+- **Solde caisse** : rafraîchi via Pronopay à l'ouverture + pull-to-refresh ; masqué d'un clic (icône œil) pour la discrétion.
 - **Badge de statut de service/connexion** : alimenté par le backend (healthy / maintenance / offline) ; le re-bascule automatiquement si le statut change (polling léger ou push de l'API Gateway).
 - **Cloche de notifications** : badge de compteur, liste des alertes (transaction terminée, offre, maintenance d'un moyen).
 
@@ -177,7 +177,7 @@ Les deux parcours partagent la même mécanique, avec un sens opposé (encaisser
 │  ┌───────────────────────────┐│
 │  │  Numéro de compte (8 ch.) ││   ← input masqué/mono
 │  └───────────────────────────┘│
-│  ✓ Compte vérifié — « Client A »│  ← résultat Mobcash (nom masqué)
+│  ✓ Compte vérifié — « Client A »│  ← résultat Pronopay (nom masqué)
 │                               │
 │  Moyen : [ Flooz  ][ Tmoney ][ Pispi ] │  ← sélection visible
 │  ┌───────────────────────────┐│
@@ -188,7 +188,7 @@ Les deux parcours partagent la même mécanique, avec un sens opposé (encaisser
 │  [   Continuer   ]            │
 └───────────────────────────────┘
 ```
-- La **vérification est côté BFF** (Mobcash) : l'app ne peut pas forger un statut.
+- La **vérification est côté BFF** (Pronopay) : l'app ne peut pas forger un statut.
 - Erreurs : `Joueur introuvable`, `Compte suspendu`, `Vérification indisponible`.
 - La liste des moyens provient de `GET /v1/payment-methods` (déjà filtrée) ; un moyen en `DEGRADED/OFF` est affiché **grisé** avec la raison (« maintenance »), conformément au circuit breaker (§1.5.4).
 
@@ -312,8 +312,8 @@ Les deux parcours partagent la même mécanique, avec un sens opposé (encaisser
 └───────────────────────────────┘
 ```
 - **Consultation** : liste des coupons de l'agent (statut, validité).
-- **Gestion** : ajout/enregistrement selon les règles du back-office Mobcash (émetteur : agent).
-- **Vérification** : scan QR ou saisie du code → le BFF valide auprès de Mobcash et renvoie le résultat (valide/expiré/déjà utilisé).
+- **Gestion** : ajout/enregistrement selon les règles du back-office Pronopay (émetteur : agent).
+- **Vérification** : scan QR ou saisie du code → le BFF valide auprès de Pronopay et renvoie le résultat (valide/expiré/déjà utilisé).
 - **Partage** : feuille de partage native (QR + lien + texte).
 
 ---
@@ -338,7 +338,7 @@ Les deux parcours partagent la même mécanique, avec un sens opposé (encaisser
 └───────────────────────────────┘
 ```
 - Espace partenaires/affiliation/apporteurs et services pour clients réguliers/revendeurs.
-- Contenu et éligibilité pilotés par le back-office (Mobcash/BFF) ; aucun montant d'argent manipulé directement ici — redirection vers Dépôt/Retrait.
+- Contenu et éligibilité pilotés par le back-office (Pronopay/BFF) ; aucun montant d'argent manipulé directement ici — redirection vers Dépôt/Retrait.
 
 ---
 

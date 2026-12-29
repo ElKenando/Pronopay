@@ -1,6 +1,6 @@
-# Section 1 — Architecture globale & intégration workflow Mobcash + Paiements
+# Section 1 — Architecture globale & intégration workflow 1xBet + Paiements
 
-> Version 1.0 · Étape 1/3 · Application mobile de guichet numérique 1xBet (Mobcash)
+> Version 1.0 · Étape 1/3 · Application mobile de guichet numérique 1xBet (Pronopay)
 > Moyens de paiement : Flooz (Togocom), Tmoney (Moov Africa Togo), Pispi (PI-SPI)
 
 ---
@@ -11,11 +11,11 @@ Ces règles gouvernent toutes les décisions techniques qui suivent :
 
 | # | Principe | Justification métier / sécurité |
 |---|----------|---------------------------------|
-| P1 | **Jamais de secret côté mobile.** Les clés API, tokens fournisseurs et identifiants Mobcash vivent exclusivement dans le BFF. L'app ne détient que son propre token de session (courte durée). | Élimine l'exfiltration par reverse-engineering. |
-| P2 | **Un seul point d'entrée réseau pour l'app.** L'app ne parle qu'au BFF, jamais directement à Flooz/Tmoney/Pispi ni à Mobcash. | Simplifie la sécurité, le contrôle et l'audit. |
+| P1 | **Jamais de secret côté mobile.** Les clés API, tokens fournisseurs et identifiants Pronopay vivent exclusivement dans le BFF. L'app ne détient que son propre token de session (courte durée). | Élimine l'exfiltration par reverse-engineering. |
+| P2 | **Un seul point d'entrée réseau pour l'app.** L'app ne parle qu'au BFF, jamais directement à Flooz/Tmoney/Pispi ni à Pronopay. | Simplifie la sécurité, le contrôle et l'audit. |
 | P3 | **Chaque passerelle = un adaptateur interchangeable.** La logique métier ne dépend jamais d'un fournisseur précis. | Permet d'ajouter/désactiver un moyen sans toucher au cœur. |
 | P4 | **Design-for-failure.** Chaque opération d'argent est idempotente, journalisée et réconciliable. | Évite les doubles débits/crédits et les écarts de caisse. |
-| P5 | **Statut fournisseur ≠ statut métier.** Le statut affiché au client découle de la réconciliation, pas du seul webhook. | Cohérence caisse/Mobcash. |
+| P5 | **Statut fournisseur ≠ statut métier.** Le statut affiché au client découle de la réconciliation, pas du seul webhook. | Cohérence caisse/Pronopay. |
 
 ---
 
@@ -39,7 +39,7 @@ Ces règles gouvernent toutes les décisions techniques qui suivent :
 │  BFF SÉCURISÉ (Backend For Frontend) — le SEUL backend visible de l'app       │
 │                                                                               │
 │  ┌──────────────┐  ┌──────────────────┐  ┌────────────────┐  ┌─────────────┐ │
-│  │ Auth Service │  │ Orchestrateur    │  │ Mobcash        │  │ Réconcil.   │ │
+│  │ Auth Service │  │ Orchestrateur    │  │ Pronopay        │  │ Réconcil.   │ │
 │  │ OTP/PIN/Bio  │  │ de Paiement      │  │ Connector      │  │ & Audit     │ │
 │  └──────┬───────┘  └────────┬─────────┘  └───────┬────────┘  └──────┬──────┘ │
 │         │                   │                    │                   │        │
@@ -51,15 +51,15 @@ Ces règles gouvernent toutes les décisions techniques qui suivent :
 └─────────┼───────────┼─────────────┼───────────┼───────────┼───────────┼───────┘
           │           │             │           │           │           │
      ┌────▼────┐ ┌────▼────────┐ ┌──▼─────────┐┌▼─────────┐ ┌▼─────────┐ ┌▼──────────────┐
-     │ Auth DB │ │ Flooz API   │ │ Tmoney API ││ Pispi API│ │ Mobcash  │ │ PostgreSQL    │
+      │ Auth DB │ │ Flooz API   │ │ Tmoney API ││ Pispi API│ │ Pronopay  │ │ PostgreSQL    │
      │ (users) │ │ (merchant)  │ │ (merchant) ││(merchant)│ │  API     │ │ Redis · Queue │
      └─────────┘ └─────────────┘ └────────────┘└──────────┘ └──────────┘ └──────────────┘
 ```
 
 **Points clés :**
 - L'app mobile n'a qu'**une** dépendance réseau : le BFF.
-- Le BFF orchestre : Mobcash (opérations caisse / compte joueur) **et** les passerelles mobile money **et** la réconciliation.
-- Les secrets des passerelles et de Mobcash sont injectés côté serveur (coffre de secrets), jamais dans l'app.
+- Le BFF orchestre : Pronopay (opérations caisse / compte joueur) **et** les passerelles mobile money **et** la réconciliation.
+- Les secrets des passerelles et de Pronopay sont injectés côté serveur (coffre de secrets), jamais dans l'app.
 
 ---
 
@@ -68,9 +68,9 @@ Ces règles gouvernent toutes les décisions techniques qui suivent :
 | Zone | Confiance | Ce qu'elle fait | Ce qu'elle ne fait **jamais** |
 |------|-----------|------------------|-------------------------------|
 | **App mobile** | Non fiable | Saisie/affichage, biométrie locale, PIN applicatif, stockage du refresh token en Keychain/Keystore, génération de l'`Idempotency-Key`. | Détenir une clé API fournisseur, signer un appel passerelle, décider seule d'un statut final. |
-| **BFF** | Fiable | Authentification, autorisation, orchestration, idempotence, appels aux passerelles, appels Mobcash, réconciliation, audit. | Exposer des secrets, contourner les limites, accepter un montant sans validation. |
+| **BFF** | Fiable | Authentification, autorisation, orchestration, idempotence, appels aux passerelles, appels Pronopay, réconciliation, audit. | Exposer des secrets, contourner les limites, accepter un montant sans validation. |
 | **Passerelles** | Fiable (externe) | Exécuter le paiement, notifier via webhook, fournir les relevés de réconciliation. | — |
-| **Mobcash** | Fiable (externe) | Vérifier le compte joueur, créditer/débiter la caisse agent, remonter les soldes/limites. | — |
+| **Prnopay** | Fiable (externe) | Vérifier le compte joueur, créditer/débiter la caisse agent, remonter les soldes/limites. | — |
 
 ---
 
@@ -85,14 +85,14 @@ Le BFF est découpé en **modules faiblement couplés**, chacun avec sa propre A
 
 ### 1.4.2 Orchestrateur de Paiement (Payment Orchestrator)
 - Point d'entrée unique : `POST /v1/transactions/deposit` et `POST /v1/transactions/withdraw`.
-- Responsabilités : validation des entrées, **idempotence**, calcul/affichage des **frais et limites**, sélection du moyen de paiement, coordination gateway → Mobcash, production du reçu.
+- Responsabilités : validation des entrées, **idempotence**, calcul/affichage des **frais et limites**, sélection du moyen de paiement, coordination gateway → Pronopay, production du reçu.
 - Machine à états transactionnelle (cf. §1.7).
 
-### 1.4.3 Mobcash Connector
-- Adapter du workflow/interface Mobcash de l'agent caissier.
+### 1.4.3 Pronopay Connector
+- Adapter du workflow/interface Pronopay de l'agent caissier.
 - Opérations : `verifyPlayer`, `getAgentBalance`, `getLimits`, `creditPlayer`, `debitPlayer`, `reverse`.
-- Gère la session agent Mobcash (token de session, reconnexion automatique) côté BFF.
-- **Aucune donnée de connexion Mobcash ne transite par l'app.**
+- Gère la session agent Pronopay (token de session, reconnexion automatique) côté BFF.
+- **Aucune donnée de connexion Pronopay ne transite par l'app.**
 
 ### 1.4.4 Reconciliation & Audit Service
 - Rapprochement des statuts (webhook vs solde caisse vs relevés fournisseur).
@@ -183,12 +183,12 @@ class GatewayRegistry {
 
 ---
 
-## 1.6 Connecteur Mobcash — articulation avec le workflow caisse
+## 1.6 Pronopay Connector — articulation avec le workflow caisse
 
 Le BFF réifie le workflow de l'agent caissier :
 
 ```
-Session agent Mobcash (BFF uniquement)
+Session agent Pronopay (BFF uniquement)
         │
         ├─ verifyPlayer(playerId)  → validité + éligibilité du compte joueur
         ├─ getLimits()             → min/max dépôt & retrait de l'agent
@@ -199,9 +199,9 @@ Session agent Mobcash (BFF uniquement)
 ```
 
 **Règles d'articulation :**
-1. Un dépôt = **d'abord** encaisser via la passerelle mobile money, **ensuite** créditer le compte joueur dans Mobcash. L'ordre inverse exposerait la caisse.
-2. Un retrait = **d'abord** vérifier le solde/limite Mobcash et débiter/réserver, **ensuite** disburser via la passerelle.
-3. Chaque appel Mobcash est journalisé avec son idempotency-key propre ; en cas de coupure entre l'encaissement et le crédit Mobcash, l'orchestrateur **reprend/rejoue** l'opération manquante au lieu de la dupliquer.
+1. Un dépôt = **d'abord** encaisser via la passerelle mobile money, **ensuite** créditer le compte joueur dans Pronopay. L'ordre inverse exposerait la caisse.
+2. Un retrait = **d'abord** vérifier le solde/limite Pronopay et débiter/réserver, **ensuite** disburser via la passerelle.
+3. Chaque appel Pronopay est journalisé avec son idempotency-key propre ; en cas de coupure entre l'encaissement et le crédit Pronopay, l'orchestrateur **reprend/rejoue** l'opération manquante au lieu de la dupliquer.
 
 ---
 
@@ -210,7 +210,7 @@ Session agent Mobcash (BFF uniquement)
 ### 1.7.1 Dépôt (client verse de l'argent, compte joueur crédité)
 
 ```
-App                BFF/Orchestrateur              Gateway (Flooz)            Mobcash
+App                BFF/Orchestrateur              Gateway (Flooz)
  │  POST /deposit     │                              │                         │
  │  (Idempotency-Key) │                              │                         │
  │───────────────────▶│ 1. Verrou idempotence (Redis)│                         │
@@ -230,7 +230,7 @@ App                BFF/Orchestrateur              Gateway (Flooz)            Mob
 ### 1.7.2 Retrait (client reçoit de l'argent, compte joueur débité)
 
 ```
-App                 BFF/Orchestrateur               Gateway (Tmoney)          Mobcash
+App                 BFF/Orchestrateur               Gateway (Tmoney)
  │  POST /withdraw    │                               │                        │
  │  (Idempotency-Key) │ 1. Verrou idempotence          │                        │
  │                    │ 2. verifyPlayer + getLimits ──────────────────────────▶│
@@ -238,7 +238,7 @@ App                 BFF/Orchestrateur               Gateway (Tmoney)          Mo
  │                    │ 4. initiate(disburse) ─────────▶│                        │
  │                    │ ◀── providerReference (PENDING)                          │
  │                    │ 5. webhook SUCCEEDED ◀──────────│                        │
- │                    │ 6. confirme débit Mobcash ─────────────────────────────▶│
+  │                    │ 6. confirme débit Pronopay ─────────────────────────────▶│
  │                    │ 7. tx = SUCCEEDED + reçu                                 │
 ```
 
@@ -262,12 +262,12 @@ CREATED ──▶ PROCESSING ──▶ SUCCEEDED
 La réconciliation garantit que **le statut vu par le client = la réalité comptable**, en croisant trois sources :
 
 1. **Webhooks + `queryStatus`** (temps réel).
-2. **Solde et journaux Mobcash** (source de vérité caisse).
+2. **Solde et journaux du compte joueur** (source de vérité caisse).
 3. **Relevés fournisseurs** (Flooz/Tmoney/Pispi, journaliers).
 
 ```
 Source A (gateway)  ─┐
-Source B (Mobcash)  ─┼──▶  Moteur de rapprochement  ──▶  MATCHED / MISMATCH / UNMATCHED / DUPLICATE
+Source B (Compte joueur)  ─┼──▶  Moteur de rapprochement  ──▶  MATCHED / MISMATCH / UNMATCHED / DUPLICATE
 Source C (relevés)  ─┘              │
                                     ├─ MATCHED   → rien à faire (statut confirmé)
                                     ├─ MISMATCH  → alerte + file de résolution manuelle
@@ -276,14 +276,14 @@ Source C (relevés)  ─┘              │
 ```
 
 - **Job planifié** (ex. toutes les heures + clôture quotidienne) pour le rapprochement volumineux.
-- Les **écarts** sont isolés dans une file de résolution avec traces complètes (raw webhook, appels Mobcash, réponses passerelles).
+- Les **écarts** sont isolés dans une file de résolution avec traces complètes (raw webhook, appels au backend, réponses passerelles).
 
 ---
 
 ## 1.9 Modèle de données (aperçu — détaillé en Section 3/4)
 
 ```
-agents            (id, mobcash_session_ref, kyc_status, locale, ...)
+agents            (id, pronopay_session_ref, kyc_status, locale, ...)
 players           (id, player_id_1xbet, msisdn, ...)
 payment_methods   (id, provider, is_enabled, config_ref, ...)
 transactions      (id, agent_id, player_id, method_id, kind DEPOSIT|WITHDRAW,
@@ -299,9 +299,9 @@ audit_logs        (id, actor, action, resource, before, after, ip, created_at)
 
 ## 1.10 Environnements, secrets & déploiement
 
-| Environnement | Passerelles | Mobcash | Données |
+| Environnement | Passerelles | Pronopay | Données |
 |---------------|-------------|---------|---------|
-| `dev` | sandbox Flooz/Tmoney/Pispi | bac à sable Mobcash | synthétiques |
+| `dev` | sandbox Flooz/Tmoney/Pispi | bac à sable Pronopay | synthétiques |
 | `staging` | sandbox (ou production en lecture seule) | préprod | anonymisées |
 | `prod` | production | production | réelles |
 
@@ -314,7 +314,7 @@ audit_logs        (id, actor, action, resource, before, after, ip, created_at)
 ## 1.11 Hypothèses & dépendances externes (à valider)
 
 1. Documentation officielle marchand de **Flooz, Tmoney et Pispi** (endpoints, auth, signature webhook, format de réconciliation) → nécessaire pour finaliser chaque adaptateur.
-2. Périmètre exact de l'**API/interface Mobcash** mise à disposition par 1xBet (méthodes disponibles, format du `playerId`, unités de solde).
+2. Périmètre exact de l'**API/interface Pronopay** mise à disposition par 1xBet (méthodes disponibles, format du `playerId`, unités de solde).
 3. Cadre réglementaire local (Togo/UEMOA) : licence de l'agent, plafonds de transaction imposés par la BCEAO/opérateurs.
 4. Accord des stores sur la catégorie « services financiers / paris » (détail en Section 6).
 

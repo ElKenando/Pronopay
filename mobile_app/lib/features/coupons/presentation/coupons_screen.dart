@@ -50,7 +50,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
   }
 
   Future<void> _load() async {
-    final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'));
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'));
     final list = await CouponService(dio).list();
     if (!mounted) return;
     setState(() {
@@ -81,7 +81,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
   }
 
   Future<void> _share(Coupon c) async {
-    await Share.share('Mon coupon Mobcash : ${c.code} — ${c.title}${c.matchLabel != null ? ' (${c.matchLabel})' : ''}');
+    await Share.share('Mon coupon Pronopay : ${c.code} — ${c.title}${c.matchLabel != null ? ' (${c.matchLabel})' : ''}');
   }
 
   @override
@@ -330,6 +330,6 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
 }
 
 final couponsProvider = FutureProvider<List<Coupon>>((ref) async {
-  final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'));
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'));
   return CouponService(dio).list();
 });

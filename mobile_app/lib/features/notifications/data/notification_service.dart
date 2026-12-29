@@ -22,7 +22,7 @@ class NotificationService {
   Future<List<AppNotification>> list() async {
     final items = <AppNotification>[..._gamesNews(), ..._referralNews()];
 
-    final dio = Dio(BaseOptions(baseUrl: 'https://api.mobcash.example'));
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.pronopay.example'));
     final coupons = await CouponService(dio).list();
     final couponItems = coupons.map(_couponNews).toList()
       ..sort((a, b) => _order(a.id).compareTo(_order(b.id)));

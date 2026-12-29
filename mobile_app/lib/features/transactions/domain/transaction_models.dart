@@ -1,7 +1,7 @@
 enum TransactionType { deposit, withdraw }
 enum TransactionStatus {
   initiated, pendingPayment, paymentConfirmed,
-  processingMobcash, completed, failed, manualReview
+  processingPronopay, completed, failed, manualReview
 }
 
 class TransactionResult {
@@ -45,7 +45,7 @@ class TransactionResult {
     switch (v) {
       case 'pending_payment': return TransactionStatus.pendingPayment;
       case 'payment_confirmed': return TransactionStatus.paymentConfirmed;
-      case 'processing_mobcash': return TransactionStatus.processingMobcash;
+      case 'processing_pronopay': return TransactionStatus.processingPronopay;
       case 'completed': return TransactionStatus.completed;
       case 'failed': return TransactionStatus.failed;
       case 'manual_review': return TransactionStatus.manualReview;
