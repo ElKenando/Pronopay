@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 239 43% 95%;       /* #F2F5F8 */
+    --foreground: 210 80% 10%;       /* #0E2A3F navy */
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 80% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 80% 10%;
+
+    --primary: 210 80% 10%;          /* #0E2A3F navy */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 13% 91%;
+    --secondary-foreground: 210 80% 10%;
+
+    --muted: 220 13% 91%;
+    --muted-foreground: 215 30% 30%;       /* plus foncé pour meilleure lisibilité */
+
+    --accent: 38 88% 52%;            /* #E8B93C gold */
+    --accent-foreground: 210 80% 10%;
+
+    --destructive: 0 72% 51%;        /* #C8102E red */
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 148 48% 38%;          /* #0ABF7C green */
+    --success-foreground: 0 0% 100%;
+
+    --border: 220 13% 82%;
+    --input: 220 13% 82%;
+    --ring: 210 80% 10%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 210 80% 6%;
+    --foreground: 210 40% 98%;
+    --card: 210 80% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 210 80% 8%;
+    --popover-foreground: 210 40% 98%;
+    --secondary: 210 35% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 210 35% 14%;
+    --muted-foreground: 215 20% 65%;
+    --border: 210 35% 18%;
+    --input: 210 35% 18%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*.local
+.next/
+out/
+build/
+dist/
+node_modules/
+*.log
+npm-debug.log*
+.DS_Store
+coverage/
